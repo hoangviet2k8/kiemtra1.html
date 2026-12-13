@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiem tra Toan 8</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #f4f6fb;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.card,
+.result {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+  text-align: center;
+  color: #2563eb;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.progress {
+  width: 100%;
+  background: #ddd;
+  height: 10px;
+  border-radius: 5px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: #2563eb;
+  border-radius: 5px;
+  transition: 0.3s;
+}
+
+.option {
+  display: block;
+  padding: 12px;
+  margin: 10px 0;
+  background: #f5f5f5;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: #e6efff;
+}
+
+.buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: white;
+  font-size: 15px;
+}
+
+.prev {
+  background: #6b7280;
+}
+
+.next {
+  background: #2563eb;
+}
+
+.submit {
+  background: #16a34a;
+  margin-top: 20px;
+  width: 100%;
+}
+
+.correct {
+  color: #15803d;
+  margin-bottom: 15px;
+}
+
+.wrong {
+  color: #dc2626;
+  margin-bottom: 15px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div id="quizBox" class="card">
+    <h1>KIEM TRA TOAN 8</h1>
+
+    <div class="topbar">
+      <div id="timer">20:00</div>
+      <div id="progressText">Cau 1/20</div>
+    </div>
+
+    <div class="progress">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <h2 id="question"></h2>
+    <div id="options"></div>
+
+    <div class="buttons">
+      <button type="button" class="prev" onclick="prevQuestion()">Truoc</button>
+      <button type="button" class="next" onclick="nextQuestion()">Tiep</button>
+    </div>
+
+    <button type="button" class="submit" onclick="submitQuiz(false)">
+      Nop bai
+    </button>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Duong trung binh cua tam giac la doan thang:",
+    options: [
+      "Noi mot dinh voi trung diem canh doi dien",
+      "Noi hai trung diem cua hai canh",
+      "Noi hai dinh cua tam giac",
+      "Di qua trong tam"
+    ],
+    answer: 1,
+    explanation: "Duong trung binh cua tam giac la doan thang noi trung diem cua hai canh."
+  },
+  {
+    q: "Duong trung binh cua tam giac co tinh chat:",
+    options: [
+      "Song song voi canh thu ba va bang canh thu ba",
+      "Song song voi canh thu ba va bang mot nua canh thu ba",
+      "Vuong goc voi canh thu ba",
+      "Bang canh thu ba"
+    ],
+    answer: 1,
+    explanation: "Duong trung binh cua tam giac song song voi canh thu ba va bang mot nua canh thu ba."
+  },
+  {
+    q: "Neu canh thu ba dai 18 cm thi duong trung binh tuong ung dai:",
+    options: ["6 cm", "9 cm", "12 cm", "18 cm"],
+    answer: 1,
+    explanation: "Duong trung binh bang mot nua canh thu ba, nen 18 : 2 = 9 cm."
+  },
+  {
+    q: "Trong tam giac ABC, D la trung diem cua AB va E la trung diem cua AC. Khi do:",
+    options: [
+      "DE song song voi BC",
+      "DE vuong goc voi BC",
+      "DE bang BC",
+      "DE cat BC"
+    ],
+    answer: 0,
+    explanation: "Theo dinh ly duong trung binh, DE song song voi BC."
+  },
+  {
+    q: "Trong tam giac, neu mot duong thang di qua trung diem mot canh va song song voi canh thu hai thi:",
+    options: [
+      "Duong thang cat canh thu ba",
+      "Duong thang di qua trung diem canh thu ba",
+      "Duong thang vuong goc voi canh thu ba",
+      "Duong thang khong cat canh thu ba"
+    ],
+    answer: 1,
+    explanation: "Duong thang di qua trung diem mot canh va song song voi mot canh thi di qua trung diem canh thu ba."
+  },
+  {
+    q: "Cho tam giac ABC co DE la duong trung binh va DE = 7 cm. Do dai BC la:",
+    options: ["7 cm", "10,5 cm", "14 cm", "21 cm"],
+    answer: 2,
+    explanation: "Vi DE = BC / 2 nen BC = 2 x DE = 14 cm."
+  },
+  {
+    q: "Duong trung binh cua hinh thang la doan thang:",
+    options: [
+      "Noi hai dinh doi dien",
+      "Noi trung diem hai canh ben",
+      "Noi hai dinh cua mot day",
+      "Noi trung diem hai duong cheo"
+    ],
+    answer: 1,
+    explanation: "Duong trung binh cua hinh thang noi trung diem cua hai canh ben."
+  },
+  {
+    q: "Duong trung binh cua hinh thang co tinh chat:",
+    options: [
+      "Song song voi hai day",
+      "Vuong goc voi hai day",
+      "Bang day lon",
+      "Bang day nho"
+    ],
+    answer: 0,
+    explanation: "Duong trung binh cua hinh thang song song voi hai day."
+  },
+  {
+    q: "Do dai duong trung binh cua hinh thang duoc tinh bang:",
+    options: [
+      "Hieu hai day",
+      "Gap doi day lon",
+      "Mot nua tong hai day",
+      "Mot nua hieu hai day"
+    ],
+    answer: 2,
+    explanation: "Duong trung binh bang mot nua tong hai day."
+  },
+  {
+    q: "Hinh thang co hai day dai 10 cm va 6 cm thi duong trung binh dai:",
+    options: ["4 cm", "8 cm", "16 cm", "60 cm"],
+    answer: 1,
+    explanation: "(10 + 6) : 2 = 8 cm."
+  },
+  {
+    q: "Duong trung binh cua hinh thang dai 12 cm va day nho dai 8 cm. Day lon dai:",
+    options: ["4 cm", "10 cm", "16 cm", "20 cm"],
+    answer: 2,
+    explanation: "Day lon bang 2 x 12 - 8 = 16 cm."
+  },
+  {
+    q: "Trong hinh thang ABCD co AB // CD, M va N lan luot la trung diem cua AD va BC. Khi do:",
+    options: [
+      "MN // AB va MN // CD",
+      "MN vuong goc voi AB",
+      "MN cat AB",
+      "MN bang AB"
+    ],
+    answer: 0,
+    explanation: "MN la duong trung binh cua hinh thang nen MN song song voi hai day."
+  },
+  {
+    q: "Trung diem cac canh cua mot tu giac bat ky tao thanh:",
+    options: [
+      "Mot hinh thang",
+      "Mot hinh binh hanh",
+      "Mot hinh thoi",
+      "Mot hinh chu nhat"
+    ],
+    answer: 1,
+    explanation: "Noi trung diem bon canh cua mot tu giac tao thanh hinh binh hanh."
+  },
+  {
+    q: "Trong mot tam giac, ba duong trung binh tao thanh:",
+    options: [
+      "Mot tam giac bang tam giac ban dau",
+      "Mot tam giac co dien tich bang mot nua",
+      "Mot tam giac dong dang voi tam giac ban dau",
+      "Mot hinh thang"
+    ],
+    answer: 2,
+    explanation: "Ba duong trung binh tao thanh mot tam giac dong dang voi tam giac ban dau theo ti so 1/2."
+  },
+  {
+    q: "Hinh thang co hai day bang nhau thi:",
+    options: [
+      "Khong phai hinh thang",
+      "La hinh binh hanh",
+      "La hinh thoi",
+      "La hinh thang vuong"
+    ],
+    answer: 1,
+    explanation: "Hinh thang co hai day bang nhau thi hai canh ben song song, do do la hinh binh hanh."
+  },
+  {
+    q: "Trong tam giac ABC, duong trung tuyen AM co tinh chat:",
+    options: [
+      "AM vuong goc voi BC",
+      "M la trung diem cua BC",
+      "AM la duong trung binh",
+      "AM song song voi BC"
+    ],
+    answer: 1,
+    explanation: "Duong trung tuyen ke tu dinh A den trung diem M cua canh BC."
+  },
+  {
+    q: "Giao diem ba duong trung tuyen cua tam giac duoc goi la:",
+    options: ["Truc tam", "Tam duong tron ngoai tiep", "Trong tam", "Tam duong tron noi tiep"],
+    answer: 2,
+    explanation: "Giao diem ba duong trung tuyen cua tam giac la trong tam."
+  },
+  {
+    q: "Trong tam giac, trong tam chia moi duong trung tuyen theo ti so:",
+    options: [
+      "Ke tu dinh la 1/2 doan con lai",
+      "Ke tu dinh la 2/3 doan trung tuyen",
+      "Ke tu dinh la 1/3 doan trung tuyen",
+      "Hai phan bang nhau"
+    ],
+    answer: 1,
+    explanation: "Trong tam giac, trong tam cach moi dinh mot khoang bang 2/3 do dai trung tuyen."
+  },
+  {
+    q: "Tam giac co mot duong trung tuyen cung la duong trung binh thi:",
+    options: [
+      "La tam giac can",
+      "La tam giac vuong",
+      "La tam giac deu",
+      "La tam giac can tai dinh tuong ung"
+    ],
+    answer: 3,
+    explanation: "Neu duong trung tuyen cung la duong trung binh thi tam giac can tai dinh tuong ung."
+  },
+  {
+    q: "Cho tam giac ABC, ba duong trung binh co tong do dai 30 cm thi chu vi tam giac ABC la:",
+    options: ["30 cm", "45 cm", "60 cm", "90 cm"],
+    answer: 2,
+    explanation: "Tong ba duong trung binh bang mot nua chu vi tam giac, nen chu vi tam giac la 60 cm."
+  }
+];
+
+let currentQuestion = 0;
+const answers = new Array(questions.length);
+let timeLeft = 20 * 60;
+let timerInterval;
+let hasSubmitted = false;
+let warnedFiveMinutes = false;
+
+function loadQuestion() {
+  const q = questions[currentQuestion];
+
+  document.getElementById("question").innerHTML = q.q;
+  document.getElementById("progressText").innerHTML =
+    `Cau ${currentQuestion + 1}/${questions.length}`;
+  document.getElementById("progressFill").style.width =
+    `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+  let html = "";
+
+  q.options.forEach((option, index) => {
+    html += `
+      <label class="option">
+        <input type="radio" name="answer" value="${index}"
+          ${answers[currentQuestion] === index ? "checked" : ""}>
+        ${option}
+      </label>
+    `;
+  });
+
+  document.getElementById("options").innerHTML = html;
+}
+
+function saveAnswer() {
+  const selected = document.querySelector('input[name="answer"]:checked');
+
+  if (selected) {
+    answers[currentQuestion] = parseInt(selected.value, 10);
+  }
+}
+
+function nextQuestion() {
+  saveAnswer();
+
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    loadQuestion();
+  }
+}
+
+function prevQuestion() {
+  saveAnswer();
+
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+}
+
+function submitQuiz(forceSubmit = false) {
+  if (hasSubmitted) {
+    return;
+  }
+
+  saveAnswer();
+
+  if (!forceSubmit) {
+    const unanswered = answers.filter(answer => answer === undefined).length;
+
+    if (unanswered > 0) {
+      alert(`Ban con ${unanswered} cau chua lam!`);
+      return;
+    }
+  }
+
+  hasSubmitted = true;
+  clearInterval(timerInterval);
+
+  let score = 0;
+  let detail = "";
+
+  questions.forEach((q, index) => {
+    if (answers[index] === q.answer) {
+      score++;
+      detail += `
+        <div class="correct">
+          Cau ${index + 1}: Dung
+          <br>
+          Giai thich: ${q.explanation}
+        </div>
+      `;
+    } else {
+      detail += `
+        <div class="wrong">
+          Cau ${index + 1}: Sai
+          <br>
+          Dap an cua ban: ${answers[index] === undefined ? "Chua chon" : String.fromCharCode(65 + answers[index])}
+          <br>
+          Dap an dung: ${String.fromCharCode(65 + q.answer)}
+          <br>
+          Giai thich: ${q.explanation}
+        </div>
+      `;
+    }
+  });
+
+  const point = ((score / questions.length) * 10).toFixed(1);
+  let rank = "";
+
+  if (point >= 9) {
+    rank = "Xuat sac";
+  } else if (point >= 8) {
+    rank = "Gioi";
+  } else if (point >= 6.5) {
+    rank = "Kha";
+  } else if (point >= 5) {
+    rank = "Trung binh";
+  } else {
+    rank = "Can co gang";
+  }
+
+  document.getElementById("quizBox").style.display = "none";
+  document.getElementById("result").innerHTML = `
+    <div class="result">
+      <h1>Ket qua</h1>
+      <h2>Diem: ${point}/10</h2>
+      <h3>${rank}</h3>
+      <p>Dung ${score}/${questions.length} cau</p>
+      <button type="button" onclick="location.reload()">Lam lai bai</button>
+      <hr>
+      ${detail}
+    </div>
+  `;
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+
+    const minute = Math.floor(timeLeft / 60);
+    const second = timeLeft % 60;
+
+    document.getElementById("timer").innerHTML =
+      `${minute}:${second < 10 ? "0" : ""}${second}`;
+
+    if (timeLeft === 300 && !warnedFiveMinutes) {
+      warnedFiveMinutes = true;
+      alert("Con 5 phut!");
+    }
+
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById("timer").innerHTML = "0:00";
+      alert("Het gio!");
+      submitQuiz(true);
+    }
+  }, 1000);
+}
+
+loadQuestion();
+startTimer();
+</script>
+</body>
+</html>
